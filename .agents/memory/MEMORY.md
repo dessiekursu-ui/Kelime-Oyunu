@@ -1,0 +1,1 @@
+- [Legacy HTML fidelity](legacy-html-fidelity.md) — the uploaded single-file game remains the source of truth when exact transfer is requested.
