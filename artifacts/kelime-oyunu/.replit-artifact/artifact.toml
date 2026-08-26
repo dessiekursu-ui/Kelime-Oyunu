@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Kelime Oyunu"
+description = "Öğretmenlerin Türkçe kelime yarışmaları hazırlayıp gruplarla oynatabildiği, süreli turlar ve otomatik puanlama sunan etkileşimli öğrenme uygulaması."
+version = "1.0.0"
+id = "artifacts/kelime-oyunu"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21790
+
+[services.development]
+run = "pnpm --filter @workspace/kelime-oyunu run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/kelime-oyunu", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/kelime-oyunu/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21790"
+BASE_PATH = "/"
