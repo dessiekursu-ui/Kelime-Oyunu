@@ -3,14 +3,41 @@ import legacyHtml from "@assets/Pasted--DOCTYPE-html-html-lang-tr-head-meta-char
 
 function App() {
   useEffect(() => {
+    if ((window as unknown as { __kelimeLegacyLoaded?: boolean }).__kelimeLegacyLoaded) {
+      return;
+    }
+
     const parsed = new DOMParser().parseFromString(legacyHtml, "text/html");
 
     const storage = {
       get: async (key: string) => {
+        if (key === "game") {
+          try {
+            const response = await fetch("/api/game", { cache: "no-store" });
+            if (response.ok) {
+              const payload = (await response.json()) as { game?: unknown };
+              return payload.game ? { value: JSON.stringify(payload.game) } : null;
+            }
+          } catch {
+            // Keep the local fallback available if the API is temporarily unavailable.
+          }
+        }
         const value = window.localStorage.getItem(`kelime-oyunu:${key}`);
         return value === null ? null : { value };
       },
       set: async (key: string, value: string) => {
+        if (key === "game") {
+          try {
+            const response = await fetch("/api/game", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ value }),
+            });
+            if (response.ok) return;
+          } catch {
+            // The local fallback below keeps the single-browser mode usable.
+          }
+        }
         window.localStorage.setItem(`kelime-oyunu:${key}`, value);
       },
     };
@@ -32,6 +59,7 @@ function App() {
       const executableScript = document.createElement("script");
       executableScript.textContent = script.textContent;
       document.body.appendChild(executableScript);
+      (window as unknown as { __kelimeLegacyLoaded?: boolean }).__kelimeLegacyLoaded = true;
     }
   }, []);
 

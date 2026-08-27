@@ -94,7 +94,48 @@
   .role-toggle button{flex:1;padding:10px;border:none;border-radius:9px;background:transparent;color:var(--text-dim);font-weight:800;}
   .role-toggle button.active{background:var(--purple);color:#fff;}
   .kbd-hint{font-size:12px;color:var(--text-dim);}
+  .student-shell{min-height:100vh;max-width:720px;margin:0 auto;padding:18px 16px 48px;}
+  .student-topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 0 22px;}
+  .student-topbar .brand-tile{width:36px;height:36px;font-size:18px;}
+  .student-topbar .brand-name{font-size:17px;}
+  .student-topbar .brand-sub{font-size:10px;}
+  .student-topbar .user-chip{padding:7px 12px;font-size:13px;}
+  .student-login{background:radial-gradient(circle at 50% 0%,#2b327d 0%,var(--bg) 58%);}
+  .student-login .login-card{max-width:480px;padding:30px 26px;}
+  .student-login .brand-tile{width:58px;height:58px;border-radius:16px;font-size:28px;}
+  .student-login .brand-name{font-size:24px;}
+  .student-login .brand-sub{font-size:12px;}
+  .student-join-kicker{font-family:'JetBrains Mono';font-size:11px;letter-spacing:1.8px;color:var(--mint);font-weight:700;text-transform:uppercase;margin:22px 0 8px;}
+  .student-join-title{font-size:32px;margin:0 0 6px;}
+  .student-join-copy{color:var(--text-dim);font-size:14px;margin:0 auto 22px;max-width:340px;line-height:1.5;}
+  .student-code-input{font-family:'JetBrains Mono'!important;font-size:28px!important;letter-spacing:6px;text-align:center;text-transform:uppercase;height:60px;}
+  .student-join-button{width:100%;font-size:16px;padding:14px 18px;margin-top:4px;}
+  .student-step{display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--line);padding:5px 10px;border-radius:999px;color:var(--text-dim);font-size:11px;font-weight:800;}
+  .student-back{margin-top:16px;}
+  .student-shell .card{box-shadow:0 12px 30px rgba(0,0,0,.16);}
+  .student-shell .student-stage{text-align:center;}
+  .student-shell .student-stage h2{font-size:30px;margin:8px 0;}
+  .student-shell .student-stage p{line-height:1.55;}
+  .student-shell .big-tile{width:150px;height:150px;font-size:76px;margin:22px auto 16px;}
+  .student-shell .timer-box{font-size:38px;max-width:220px!important;padding:12px;}
+  .student-shell .student-submit{font-size:16px;padding:13px 24px;}
+  .student-shell .student-score{font-family:'JetBrains Mono';font-size:28px;color:var(--gold);}
+  .join-code-panel{background:linear-gradient(135deg,#373d94,#292d70);border:1px solid var(--purple);border-radius:14px;padding:13px 18px;margin:16px auto;max-width:260px;}
+  .join-code-panel span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--text-dim);font-weight:800;}
+  .join-code-panel strong{display:block;font-family:'JetBrains Mono';font-size:30px;letter-spacing:5px;color:var(--gold);margin-top:4px;}
+  .share-card{display:flex;align-items:center;justify-content:center;gap:18px;background:var(--bg-soft);border:1px solid var(--line);border-radius:16px;padding:16px;margin:18px auto;max-width:530px;text-align:left;}
+  .qr-image{width:142px;height:142px;border-radius:10px;background:#fff;padding:7px;display:block;}
+  .share-copy{min-width:0;}
+  .share-url{display:block;color:var(--mint);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:270px;margin:6px 0 12px;}
+  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px #4ecdc433;margin-right:6px;}
+  .student-shell .card{border-radius:20px;}
+  .student-shell .student-stage{padding-top:4px;}
+  .student-shell .student-stage .card:first-child{background:linear-gradient(160deg,#292e75,var(--panel));}
+  .kahoot-answer-lock{padding:18px;border-radius:14px;background:#264d3a;border:1px solid var(--mint);color:#8CF0BE;font-weight:800;margin:18px 0;}
+  .rank-highlight{background:linear-gradient(135deg,#3a3f95,#2b2f72)!important;border:1px solid var(--purple)!important;border-radius:14px!important;padding:14px!important;margin-top:14px;}
+  @media (max-width:640px){ .share-card{flex-direction:column;text-align:center;} .share-copy{width:100%;} .share-url{max-width:100%;} }
   @media (max-width:640px){ .big-tile{width:90px;height:90px;font-size:44px;} .podium .p{width:90px;} }
+  @media (max-width:640px){ .student-login .login-card{padding:24px 18px;} .student-join-title{font-size:28px;} .student-shell .big-tile{width:126px;height:126px;font-size:64px;} }
 </style>
 </head>
 <body>
@@ -106,6 +147,8 @@ let currentUser = null; // {role:'teacher'} or {role:'group', id, name}
 let view = 'login';
 let pollTimer = null, tickTimer = null, toast = null;
 let presentationMode = false; // when true, the teacher's round screen takes over the whole page (no tabs/topbar) — like a separate "sunum" page
+let studentJoinStep = 'code';
+let studentJoinGameId = null;
 
 const ALPHABET = ['A','B','C','Ç','D','E','F','G','Ğ','H','I','İ','J','K','L','M','N','O','Ö','P','R','S','Ş','T','U','Ü','V','Y','Z'];
 
@@ -120,7 +163,7 @@ function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toStr
 function trLower(s){ return (s||'').replace(/İ/g,'i').replace(/I/g,'ı').toLocaleLowerCase('tr').trim(); }
 
 async function loadData(){
-  const [words, groups, game, totalScores, history, teacherAcc] = await Promise.all([
+  const [storedWords, storedGroups, game, totalScores, history, teacherAcc] = await Promise.all([
     sget('words', []),
     sget('groups', []),
     sget('game', null),
@@ -128,6 +171,8 @@ async function loadData(){
     sget('gameHistory', []),
     sget('teacherAccount', null),
   ]);
+  const words = storedWords.length ? storedWords : ((game && game.wordBank) || []);
+  const groups = storedGroups.length ? storedGroups : ((game && game.groupRoster) || []);
   return { words, groups, game, totalScores, history, teacherAcc };
 }
 
@@ -167,7 +212,9 @@ async function render(){
     } else if(currentUser.role==='teacher' && presentationMode && data.game && ['round-active','round-paused','round-results','finished'].includes(data.game.status)){
       html = renderPresentationShell(data);
     } else {
-      html = renderTopbar() + '<div id="view-body">' + (currentUser.role==='teacher' ? await renderTeacher(data) : await renderGroup(data)) + '</div>';
+      html = currentUser.role==='teacher'
+        ? renderTopbar() + '<div id="view-body">' + await renderTeacher(data) + '</div>'
+        : await renderStudentShell(data);
     }
     app.innerHTML = html;
     if(toast){ showToastDom(toast); toast = null; }
@@ -256,7 +303,7 @@ function exitPresentation(){
 
 function renderLogin(data){
   return `
-  <div class="login-wrap">
+  <div class="login-wrap ${window.__loginRole==='group'?'student-login':''}">
     <div class="card login-card">
       <div class="brand" style="justify-content:center;margin-bottom:14px;">
         <div class="brand-tile">A</div>
@@ -317,18 +364,64 @@ async function quickTeacherLogin(){
 }
 
 function renderGroupLoginForm(data){
-  if(data.groups.length===0){
-    return `<div class="empty">Henüz grup oluşturulmadı. Öğretmenden grupları oluşturmasını bekle.</div>`;
+  if(studentJoinStep==='group'){
+    const game = data.game && data.game.id===studentJoinGameId ? data.game : null;
+    if(!game){
+      studentJoinStep='code';
+      studentJoinGameId=null;
+    } else if(data.groups.length===0){
+      return `<div class="student-join-kicker">Oyuna katıl · 2 / 2</div>
+        <h2 class="student-join-title">Takımlar hazır değil</h2>
+        <p class="student-join-copy">Öğretmenin henüz bir grup oluşturmamış. Birazdan tekrar dene.</p>
+        <button class="logout-btn student-back" onclick="resetStudentJoin()">← Oyun koduna dön</button>`;
+    } else {
+      const opts = data.groups.map(g=>`<option value="${g.id}">${g.name}</option>`).join('');
+      return `
+      <div class="student-step">2 / 2 · Takımını seç</div>
+      <div class="student-join-kicker">Oyuna katıl</div>
+      <h2 class="student-join-title">Hangi takımdasın?</h2>
+      <p class="student-join-copy">Takımının adını seç ve sınıf yarışmasına katıl.</p>
+      <form onsubmit="return groupLogin(event)">
+        <div class="field" style="text-align:left;">
+          <label>Takımın</label>
+          <select id="g-select">${opts}</select>
+        </div>
+        <button class="btn mint student-join-button" type="submit">Takıma katıl</button>
+      </form>
+      <button class="logout-btn student-back" onclick="resetStudentJoin()">← Geri dön</button>`;
+    }
   }
-  const opts = data.groups.map(g=>`<option value="${g.id}">${g.name}</option>`).join('');
   return `
-  <form onsubmit="return groupLogin(event)">
+  <div class="student-step">1 / 2 · Oyun kodu</div>
+  <div class="student-join-kicker">Oyuna katıl</div>
+  <h2 class="student-join-title">Hazır mısın?</h2>
+  <p class="student-join-copy">Öğretmeninin paylaştığı 6 haneli oyun kodunu gir.</p>
+  <form onsubmit="return studentFindGame(event)">
     <div class="field" style="text-align:left;">
-      <label>Grubunu seç</label>
-      <select id="g-select">${opts}</select>
+      <label>Oyun kodu</label>
+   <input type="text" id="g-pin" class="student-code-input" placeholder="000000" value="${window.__joinCode||''}" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
     </div>
-    <button class="btn mint" style="width:100%;" type="submit">Grubum Bu — Giriş Yap 🚀</button>
-  </form>`;
+    <button class="btn mint student-join-button" type="submit">Devam et</button>
+  </form>
+  <p class="kbd-hint" style="margin:16px 0 0;">Kodu öğretmenin ekranında görebilirsin.</p>`;
+}
+function resetStudentJoin(){ studentJoinStep='code'; studentJoinGameId=null; render(); }
+function gameJoinCode(game){
+  return game && (game.joinCode || String(game.id||'').replace(/[^a-z0-9]/gi,'').slice(-6).toUpperCase());
+}
+function studentFindGame(e){
+  e.preventDefault();
+  const code = document.getElementById('g-pin').value.trim().toUpperCase();
+  const game = window.__data && window.__data.game;
+  if(!game || game.status==='finished' || gameJoinCode(game)!==code){
+    setToast('Bu oyun koduyla aktif bir yarışma bulunamadı.','err');
+    render();
+    return false;
+  }
+  studentJoinStep='group';
+  studentJoinGameId=game.id;
+  render();
+  return false;
 }
 async function groupLogin(e){
   e.preventDefault();
@@ -337,9 +430,59 @@ async function groupLogin(e){
   const g = data.groups.find(x=>x.id===id);
   if(!g) return false;
   currentUser = {role:'group', id: g.id, name: g.name};
+  studentJoinStep='code';
+  studentJoinGameId=null;
   view = 'group-home';
   render();
   return false;
+}
+
+async function renderStudentShell(data){
+  const body = await renderGroup(data);
+  const game = data.game;
+  const totals = Object.entries(game && game.gameTotals ? game.gameTotals : {}).sort((a,b)=>b[1]-a[1]);
+  const rank = currentUser && totals.findIndex(([gid])=>gid===currentUser.id)+1;
+  const phase = !game ? 'Oyuna bağlanıyor' : game.status==='ready' ? 'Oyuncular bekleniyor' : game.status==='finished' ? 'Sonuçlar' : game.status==='round-results' ? 'Tur sıralaması' : 'Canlı oyun';
+  return `
+  <div class="student-shell">
+    <div class="student-topbar">
+      <div class="brand">
+        <div class="brand-tile">A</div>
+        <div><div class="brand-name">Kelime Oyunu</div><div class="brand-sub"><span class="live-dot"></span>${phase}</div></div>
+      </div>
+      <div class="row">
+        ${rank ? `<div class="pill" style="background:var(--purple);color:#fff;">#${rank}</div>` : ''}
+        <div class="user-chip"><span class="role">Takım</span>${currentUser.name}</div>
+        <button class="logout-btn" onclick="logout()">Çıkış</button>
+      </div>
+    </div>
+    <div class="student-stage">${body}</div>
+  </div>`;
+}
+
+function gameJoinUrl(game){
+  return `${window.location.origin}${window.location.pathname}?join=${encodeURIComponent(gameJoinCode(game))}`;
+}
+async function copyGameLink(game){
+  const url = gameJoinUrl(game);
+  try{
+    await navigator.clipboard.writeText(url);
+    setToast('Katılım linki panoya kopyalandı.');
+  }catch(e){
+    window.prompt('Katılım linkini kopyala:', url);
+  }
+  render();
+}
+async function shareGameLink(game){
+  const url = gameJoinUrl(game);
+  if(navigator.share){
+    try{ await navigator.share({title:'Kelime Oyunu',text:'Kelime Oyunu yarışmasına katıl:',url}); }catch(e){}
+  }else{
+    await copyGameLink(game);
+    return;
+  }
+  setToast('Katılım linki paylaşım ekranında açıldı.');
+  render();
 }
 
 /* ============================= TOPBAR ============================= */
@@ -552,6 +695,19 @@ function renderTeacherGame(data){
     <div class="card" style="text-align:center;">
       <div class="pill" style="background:var(--purple);color:#fff;">YARIŞMA EKRANI HAZIR</div>
       <h1 style="margin:10px 0;">🎮 Kelime Oyunu</h1>
+      <div class="join-code-panel"><span>Öğrencilerin gireceği oyun kodu</span><strong>${gameJoinCode(game)}</strong></div>
+      <div class="share-card">
+        <img class="qr-image" alt="Oyuna katılım QR kodu" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=${encodeURIComponent(gameJoinUrl(game))}">
+        <div class="share-copy">
+          <div style="font-weight:800;font-size:16px;">Telefonla katılım</div>
+          <div class="muted" style="font-size:12px;margin-top:4px;">Öğrenciler QR kodu okutsun veya aşağıdaki linki açsın.</div>
+          <span class="share-url">${gameJoinUrl(game)}</span>
+          <div class="row" style="justify-content:flex-start;">
+            <button class="btn mint small" onclick="shareGameLink(window.__data.game)">↗ Linki Paylaş</button>
+            <button class="btn secondary small" onclick="copyGameLink(window.__data.game)">⧉ Kopyala</button>
+          </div>
+        </div>
+      </div>
       <div class="row" style="justify-content:center;">
         <div class="pill">${game.roundsCount} tur</div>
         <div class="pill">Tur süresi: ${game.duration} sn</div>
@@ -651,6 +807,9 @@ async function openGameScreen(e){
   data.groups.forEach(g=>{ groupSequences[g.id] = shuffleArr(pool).slice(0, roundsCount); });
   const game = {
     id: uid(),
+    joinCode: String(Math.floor(100000 + Math.random()*900000)),
+    groupRoster: data.groups.map(g=>({id:g.id,name:g.name})),
+    wordBank: data.words,
     duration: parseInt(document.getElementById('c-duration').value,10),
     pointsPerCorrect: parseInt(document.getElementById('c-points').value,10),
     letterPool: pool,
@@ -875,15 +1034,16 @@ function renderGroupRoundWaiting(data, game){
   const sub = game.submissions[currentUser.id];
   return `
   <div class="card" style="text-align:center;">
-    <div class="pill" style="background:var(--mint);color:#0b2f2c;">CEVABINIZ ALINDI</div>
-    <h2>Harika iş, ${currentUser.name}!</h2>
+    <div class="pill" style="background:var(--mint);color:#0b2f2c;">CEVAP KİLİTLENDİ</div>
+    <h2>Gönderildi, ${currentUser.name}!</h2>
+    <div class="kahoot-answer-lock">✓ Cevapların kaydedildi<br><span style="font-weight:600;font-size:13px;">Diğer takımlar bitirince sıralama burada görünecek.</span></div>
     <div class="row" style="justify-content:center;">
       <div class="pill" style="background:#264d3a;color:#8CF0BE;">${sub.correct.length} doğru</div>
       <div class="pill" style="background:#4d2630;color:#FFB3C0;">${sub.wrong.length} yanlış</div>
       ${sub.speedMultiplier && sub.correct.length>0 ? `<div class="pill" style="background:var(--purple);color:#fff;">⚡ Hız çarpanı: x${sub.speedMultiplier.toFixed(2)}</div>` : ''}
-      <div class="pill" style="background:var(--gold);color:#1A1B2E;">${sub.score} p</div>
+      <div class="pill" style="background:var(--gold);color:#1A1B2E;">+${sub.score} p</div>
     </div>
-    <p class="muted" style="margin-top:16px;">Diğer grupların bitirmesini ve öğretmenin turu bitirmesini bekleyin…</p>
+    <p class="muted" style="margin-top:16px;">Öğretmenin turu bitirmesini bekleyin…</p>
   </div>`;
 }
 
@@ -899,8 +1059,13 @@ function renderGroupRoundResults(data, game){
     <div class="pill" style="background:var(--gold);color:#1A1B2E;">TUR ${last.roundNumber} SONUÇLARI</div>
     <p style="font-size:17px;font-weight:700;margin:14px 0;">${feedback}</p>
     <div class="row" style="justify-content:center;">
-      <div class="pill">Bu turda #${myRoundPos}</div>
+      <div class="pill" style="background:var(--purple);color:#fff;font-size:15px;padding:8px 14px;">Bu turda #${myRoundPos}</div>
       <div class="pill" style="background:var(--gold);color:#1A1B2E;font-size:15px;padding:8px 14px;font-weight:800;">+${mine.roundScore}p</div>
+    </div>
+    <div class="rank-highlight">
+      <div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.8px;">Güncel sıralaman</div>
+      <div class="student-score">#${myRoundPos}</div>
+      <div class="muted" style="font-size:12px;">Toplam puan: ${game.gameTotals[currentUser.id]||0}</div>
     </div>
     <div style="text-align:left;margin:16px 0 4px;">
       ${mine.correct.length? mine.correct.map(w=>`<span class="chip correct">✓ ${w}</span>`).join('') : ''}
@@ -934,10 +1099,13 @@ function renderGroupFinal(data, game){
 }
 
 function renderLeaderboardCard(data){
-  const totals = Object.entries(data.totalScores||{}).sort((a,b)=>b[1]-a[1]);
+  const liveTotals = data.game && data.game.gameTotals && Object.keys(data.game.gameTotals).length
+    ? data.game.gameTotals
+    : (data.totalScores||{});
+  const totals = Object.entries(liveTotals).sort((a,b)=>b[1]-a[1]);
   return `
   <div class="card">
-    <h3 style="margin-top:0;">🏆 Genel Sıralama (tüm yarışmalar)</h3>
+    <h3 style="margin-top:0;">🏆 Genel Sıralama</h3>
     ${totals.length===0?'<div class="empty">Henüz sonuç yok.</div>':totals.map(([gid,score],i)=>{
       const g = data.groups.find(x=>x.id===gid);
       return `<div class="leaderboard-row" style="${gid===currentUser.id?'background:var(--panel-2);border-radius:8px;':''}">
@@ -950,6 +1118,9 @@ function renderLeaderboardCard(data){
 }
 
 /* ============================= BOOT ============================= */
+const initialJoinCode = new URLSearchParams(window.location.search).get('join');
+window.__joinCode = initialJoinCode ? initialJoinCode.toUpperCase() : '';
+if(initialJoinCode) window.__loginRole = 'group';
 render();
 </script>
 </body>
